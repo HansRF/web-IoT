@@ -10,63 +10,120 @@
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #18332a;
+        --green: #16836e;
+        --mint: #eef8f4;
+      }
+      body {
+        font-family: "Manrope", sans-serif;
+        background:
+          radial-gradient(circle at 82% 8%, rgba(207, 236, 224, 0.72), transparent 24rem),
+          #f4f7f5;
+      }
+      .sidebar {
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(18px);
+      }
+      .glass-card {
+        background: rgba(255, 255, 255, 0.88);
+        border: 1px solid rgba(226, 233, 229, 0.9);
+        box-shadow: 0 12px 35px rgba(38, 75, 61, 0.06);
+      }
+      .metric-card {
+        position: relative;
+        overflow: hidden;
+        transition: transform 180ms ease, box-shadow 180ms ease;
+      }
+      .metric-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 18px 42px rgba(38, 75, 61, 0.1);
+      }
+      .metric-card::after {
+        content: "";
+        position: absolute;
+        width: 90px;
+        height: 90px;
+        right: -38px;
+        bottom: -45px;
+        border-radius: 999px;
+        background: rgba(22, 131, 110, 0.055);
+      }
+      .nav-link {
+        box-shadow: inset 0 0 0 1px rgba(22, 131, 110, 0.08);
+      }
+      .status-dot {
+        box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.09);
+      }
+      @media (max-width: 1023px) {
+        .sidebar { border-bottom: 1px solid #e8eeea; }
+      }
+    </style>
   </head>
   <body
-    class="bg-[#F4F7FE] font-sans text-gray-800 min-h-screen flex flex-col lg:flex-row"
+    class="text-[#18332a] min-h-screen flex flex-col lg:flex-row"
   >
     <aside
-      class="w-full lg:w-64 bg-white p-4 lg:p-6 flex flex-col justify-between shadow-sm"
+      class="sidebar w-full lg:w-64 p-4 lg:p-6 flex flex-col justify-between lg:border-r lg:border-[#e8eeea]"
     >
       <div>
-        <div class="flex items-center gap-3 mb-8">
-          <div class="bg-amber-100 p-2 rounded-xl text-xl">🪺</div>
+        <div class="flex items-center gap-3 mb-6 lg:mb-8">
+          <div class="bg-[#fff2df] p-2.5 rounded-2xl text-xl shadow-sm">🪺</div>
           <div>
-            <h2 class="font-bold text-lg leading-tight">Inkubator</h2>
-            <p class="text-xs text-gray-400">Monitoring System</p>
+            <h2 class="font-extrabold text-lg leading-tight text-[#18332a]">Inkubator</h2>
+            <p class="text-xs text-[#8b9b94] mt-0.5">Monitoring System</p>
           </div>
         </div>
         <nav class="space-y-2">
           <a
             href="index.html"
-            class="flex items-center gap-3 bg-emerald-50 text-emerald-600 px-4 py-3 rounded-xl font-medium text-sm"
-            >📊 Dashboard</a
+            class="nav-link flex items-center gap-3 bg-[#eef8f4] text-[#16836e] px-4 py-3 rounded-2xl font-bold text-sm"
+            ><span class="flex items-center justify-center w-8 h-8 rounded-xl bg-white shadow-sm">⌂</span> Dashboard</a
           >
         </nav>
       </div>
       <div
-        class="bg-amber-50 p-4 rounded-2xl text-center border border-amber-100"
+        class="hidden lg:block bg-[#fff8e9] p-4 rounded-3xl text-center border border-[#f8edcf]"
       >
         <span class="text-3xl">🐥</span>
-        <p class="text-xs font-medium text-amber-800 mt-2">
+        <p class="text-xs font-semibold text-[#8a6727] mt-2 leading-relaxed">
           Jaga suhu stabil, tetas berhasil! 💚
         </p>
       </div>
     </aside>
 
-    <main class="flex-1 p-4 md:p-6 lg:p-8 overflow-y-auto">
+    <main class="flex-1 p-4 md:p-6 lg:p-8 xl:px-10 overflow-y-auto">
       <header
         class="flex flex-col lg:flex-row justify-between gap-4 lg:items-start mb-8"
       >
         <div>
-          <p class="text-xs text-gray-400 font-medium uppercase tracking-wider">
+          <p class="text-[11px] text-[#96a59f] font-bold uppercase tracking-[0.18em]">
             Monitoring Suhu Penetasan
           </p>
-          <h1 class="text-3xl font-bold text-gray-900 mt-1">Telur Ayam</h1>
-          <p class="text-sm text-gray-500 mt-1">
+          <h1 class="text-3xl md:text-[38px] font-extrabold text-[#18332a] mt-1 tracking-tight">Telur Ayam</h1>
+          <p class="text-sm text-[#7e9189] mt-1.5">
             Pantau kondisi inkubator secara real-time
           </p>
         </div>
         <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
           <div
             id="status-mqtt"
-            class="bg-red-50 text-red-600 text-xs font-semibold px-4 py-2 rounded-full flex items-center gap-2"
+            class="bg-red-50 text-red-600 text-xs font-bold px-4 py-3 rounded-2xl flex items-center justify-center gap-2 border border-red-100"
           >
-            <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+            <span class="status-dot w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
             MQTT Disconnected
           </div>
-          <div class="bg-white px-4 py-2 rounded-xl shadow-xs text-right">
-            <p class="text-xs text-gray-400">Waktu Sekarang</p>
-            <p id="live-clock" class="font-bold text-gray-700">00:00:00</p>
+          <div class="glass-card px-5 py-2.5 rounded-2xl text-right min-w-[130px]">
+            <p class="text-[10px] text-[#9aa8a2] font-bold uppercase tracking-wider">Waktu Sekarang</p>
+            <p id="live-clock" class="font-extrabold text-[#18332a] mt-0.5 tabular-nums">00:00:00</p>
           </div>
         </div>
       </header>
@@ -75,27 +132,27 @@
         class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6 mb-8"
       >
         <div
-          class="bg-white p-6 rounded-2xl shadow-xs border border-gray-100 flex flex-col justify-between min-h-[160px]"
+          class="metric-card glass-card p-5 md:p-6 rounded-3xl flex flex-col justify-between min-h-[178px]"
         >
           <div class="flex justify-between items-start">
-            <span class="text-sm font-semibold text-gray-500"
+            <span class="text-sm font-bold text-[#7d9188]"
               >Suhu Saat Ini</span
             >
-            <span class="bg-emerald-50 text-emerald-600 p-2 rounded-xl text-xs"
+            <span class="bg-[#edf8f4] text-[#16836e] w-10 h-10 flex items-center justify-center rounded-2xl text-lg"
               >🌡️</span
             >
           </div>
-          <div class="text-center my-2">
+          <div class="my-2">
             <span
               id="txt-suhu"
-              class="text-3xl md:text-4xl font-bold text-gray-800"
+              class="text-4xl md:text-[44px] font-extrabold text-[#18332a] tabular-nums"
               >--.-</span
-            ><span class="text-xl font-semibold text-gray-500"> °C</span>
+            ><span class="text-lg font-bold text-[#9aaba4] ml-1">°C</span>
           </div>
-          <div class="text-center">
+          <div>
             <span
               id="badge-suhu"
-              class="bg-emerald-50 text-emerald-600 text-[10px] font-bold px-3 py-1 rounded-full"
+              class="bg-[#edf8f4] text-[#16836e] text-[11px] font-bold px-3 py-1.5 rounded-full"
             >
               ✓ Suhu Stabil
             </span>
@@ -103,27 +160,27 @@
         </div>
 
         <div
-          class="bg-white p-6 rounded-2xl shadow-xs border border-gray-100 flex flex-col justify-between min-h-[160px]"
+          class="metric-card glass-card p-5 md:p-6 rounded-3xl flex flex-col justify-between min-h-[178px]"
         >
           <div class="flex justify-between items-start">
-            <span class="text-sm font-semibold text-gray-500"
+            <span class="text-sm font-bold text-[#7d9188]"
               >Lampu Pemanas</span
             >
-            <span class="bg-amber-50 text-amber-600 p-2 rounded-xl text-xs"
+            <span class="bg-[#fff6df] text-[#c88a22] w-10 h-10 flex items-center justify-center rounded-2xl text-lg"
               >💡</span
             >
           </div>
-          <div class="text-center my-2">
+          <div class="my-2">
             <span
               id="txt-lampu"
-              class="text-2xl md:text-3xl font-bold text-amber-600"
+              class="text-3xl md:text-[38px] font-extrabold text-[#c88a22]"
               >--</span
             >
           </div>
-          <div class="text-center">
+          <div>
             <span
               id="badge-lampu"
-              class="bg-amber-50 text-amber-600 text-[10px] font-bold px-3 py-1 rounded-full"
+              class="bg-[#fff6df] text-[#a9741e] text-[11px] font-bold px-3 py-1.5 rounded-full"
             >
               --
             </span>
@@ -131,24 +188,24 @@
         </div>
 
         <div
-          class="bg-white p-6 rounded-2xl shadow-xs border border-gray-100 flex flex-col justify-between min-h-[160px]"
+          class="metric-card glass-card p-5 md:p-6 rounded-3xl flex flex-col justify-between min-h-[178px] sm:col-span-2 lg:col-span-1"
         >
           <div class="flex justify-between items-start">
-            <span class="text-sm font-semibold text-gray-500"
+            <span class="text-sm font-bold text-[#7d9188]"
               >Status Alarm</span
             >
-            <span class="bg-red-50 text-red-600 p-2 rounded-xl text-xs"
+            <span class="bg-[#fff0ee] text-[#d35d52] w-10 h-10 flex items-center justify-center rounded-2xl text-lg"
               >🔔</span
             >
           </div>
-          <div class="text-center my-2">
+          <div class="my-2">
             <span
               id="txt-alarm"
-              class="text-xl md:text-2xl font-bold text-emerald-600"
+              class="text-2xl md:text-[30px] font-extrabold text-[#16836e]"
               >--</span
             >
           </div>
-          <div class="text-center">
+          <div>
             <span
               id="badge-alarm"
               class="bg-emerald-50 text-emerald-600 text-[10px] font-bold px-3 py-1 rounded-full"
@@ -160,51 +217,55 @@
       </div>
 
       <div
-        class="bg-white p-6 rounded-2xl shadow-xs border border-gray-100 mb-8"
+        class="glass-card p-5 md:p-6 rounded-3xl mb-8"
       >
-        <h3 class="text-sm font-bold text-gray-700 mb-4">
-          📈 Grafik Perubahan Suhu (°C)
-        </h3>
-        <div class="h-56 sm:h-64 md:h-72">
+        <div class="flex items-center justify-between mb-5">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#98a8a1]">Realtime</p>
+            <h3 class="text-base md:text-lg font-extrabold text-[#18332a] mt-1">Grafik Perubahan Suhu</h3>
+          </div>
+          <span class="bg-[#edf8f4] text-[#16836e] text-xs font-bold px-3 py-2 rounded-xl">°C</span>
+        </div>
+        <div class="h-52 sm:h-64 md:h-72">
           <canvas id="suhuChart"></canvas>
         </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 text-xs">
         <div
-          class="bg-white p-4 rounded-xl border border-gray-100 flex items-center gap-3"
+          class="glass-card p-4 rounded-2xl flex items-center gap-3"
         >
-          <span class="text-lg">🎯</span>
+          <span class="w-9 h-9 flex items-center justify-center rounded-xl bg-[#edf8f4] text-base">🎯</span>
           <div>
-            <p class="text-gray-400">Target Suhu</p>
-            <p class="font-bold">37.5 °C (37.0 - 38.5)</p>
+            <p class="text-[#9aa8a2]">Target Suhu</p>
+            <p class="font-extrabold text-[#18332a] mt-0.5">37.5 °C <span class="font-medium text-[#9aa8a2]">(37.0 - 38.5)</span></p>
           </div>
         </div>
         <div
-          class="bg-white p-4 rounded-xl border border-gray-100 flex items-center gap-3"
+          class="glass-card p-4 rounded-2xl flex items-center gap-3"
         >
-          <span class="text-lg">💻</span>
+          <span class="w-9 h-9 flex items-center justify-center rounded-xl bg-[#edf3fa] text-base">💻</span>
           <div>
-            <p class="text-gray-400">Perangkat</p>
-            <p class="font-bold">Arduino UNO R4</p>
+            <p class="text-[#9aa8a2]">Perangkat</p>
+            <p class="font-extrabold text-[#18332a] mt-0.5">Arduino UNO R4</p>
           </div>
         </div>
         <div
-          class="bg-white p-4 rounded-xl border border-gray-100 flex items-center gap-3"
+          class="glass-card p-4 rounded-2xl flex items-center gap-3"
         >
-          <span class="text-lg">☁️</span>
+          <span class="w-9 h-9 flex items-center justify-center rounded-xl bg-[#edf3fa] text-base">☁️</span>
           <div>
-            <p class="text-gray-400">Broker</p>
-            <p class="font-bold text-blue-600">Mosquitto Broker</p>
+            <p class="text-[#9aa8a2]">Broker</p>
+            <p class="font-extrabold text-[#4c76a1] mt-0.5">Mosquitto Broker</p>
           </div>
         </div>
         <div
-          class="bg-white p-4 rounded-xl border border-gray-100 flex items-center gap-3"
+          class="glass-card p-4 rounded-2xl flex items-center gap-3"
         >
-          <span class="text-lg">⏱️</span>
+          <span class="w-9 h-9 flex items-center justify-center rounded-xl bg-[#fff6df] text-base">⏱️</span>
           <div>
-            <p class="text-gray-400">Update Terakhir</p>
-            <p id="txt-update" class="font-bold">Belum ada data</p>
+            <p class="text-[#9aa8a2]">Update Terakhir</p>
+            <p id="txt-update" class="font-extrabold text-[#18332a] mt-0.5">Belum ada data</p>
           </div>
         </div>
       </div>
@@ -227,18 +288,51 @@
             {
               label: "Suhu (°C)",
               data: [],
-              borderColor: "#10B981",
-              backgroundColor: "rgba(16, 185, 129, 0.1)",
+              borderColor: "#16836e",
+              backgroundColor: "rgba(22, 131, 110, 0.10)",
               borderWidth: 3,
               fill: true,
               tension: 0.4,
+              pointRadius: 3,
+              pointHoverRadius: 5,
+              pointBackgroundColor: "#ffffff",
+              pointBorderColor: "#16836e",
+              pointBorderWidth: 2,
             },
           ],
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          scales: { y: { min: 30, max: 45 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "#18332a",
+              titleColor: "#a8bdb4",
+              bodyColor: "#ffffff",
+              padding: 12,
+              cornerRadius: 12,
+              displayColors: false,
+            },
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: "#98a8a1", font: { family: "Manrope", size: 10 } },
+              border: { display: false },
+            },
+            y: {
+              min: 30,
+              max: 45,
+              grid: { color: "rgba(218, 228, 223, 0.75)", drawTicks: false },
+              ticks: {
+                color: "#98a8a1",
+                padding: 10,
+                font: { family: "Manrope", size: 10 },
+              },
+              border: { display: false },
+            },
+          },
         },
       });
 
@@ -251,15 +345,15 @@
 
       client.on("connect", () => {
         statusMqtt.className =
-          "bg-emerald-50 text-emerald-600 text-xs font-semibold px-4 py-2 rounded-full flex items-center gap-2";
-        statusMqtt.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> MQTT Connected`;
+          "bg-emerald-50 text-emerald-700 text-xs font-bold px-4 py-3 rounded-2xl flex items-center justify-center gap-2 border border-emerald-100";
+        statusMqtt.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_0_4px_rgba(16,185,129,.09)]"></span> MQTT Connected`;
         client.subscribe("inkubator/suhu");
       });
 
       client.on("offline", () => {
         statusMqtt.className =
-          "bg-red-50 text-red-600 text-xs font-semibold px-4 py-2 rounded-full flex items-center gap-2";
-        statusMqtt.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span> MQTT Disconnected`;
+          "bg-red-50 text-red-600 text-xs font-bold px-4 py-3 rounded-2xl flex items-center justify-center gap-2 border border-red-100";
+        statusMqtt.innerHTML = `<span class="status-dot w-2 h-2 rounded-full bg-red-500 animate-pulse"></span> MQTT Disconnected`;
       });
 
       // 4. LOGIK DATA MASUK (HANYA SUHU, LAMPU, ALARM)
@@ -270,6 +364,17 @@
 
             // Update ke elemen teks HTML
             document.getElementById("txt-suhu").innerText = data.suhu ?? "--.-";
+            const badgeSuhu = document.getElementById("badge-suhu");
+            const suhuValue = Number(data.suhu);
+            if (Number.isFinite(suhuValue) && suhuValue >= 37.0 && suhuValue <= 38.5) {
+              badgeSuhu.innerText = "✓ Suhu Stabil";
+              badgeSuhu.className =
+                "bg-[#edf8f4] text-[#16836e] text-[11px] font-bold px-3 py-1.5 rounded-full";
+            } else if (Number.isFinite(suhuValue)) {
+              badgeSuhu.innerText = "⚠ Suhu di Luar Target";
+              badgeSuhu.className =
+                "bg-[#fff0ee] text-[#d35d52] text-[11px] font-bold px-3 py-1.5 rounded-full";
+            }
             const lampu = document.getElementById("txt-lampu");
             const alarm = document.getElementById("txt-alarm");
 
