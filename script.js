@@ -14,15 +14,15 @@ const suhuChart = new Chart(ctx, {
       {
         label: "Suhu (°C)",
         data: [],
-        borderColor: "#16836e",
-        backgroundColor: "rgba(22, 131, 110, 0.10)",
+        borderColor: "#1677b8",
+        backgroundColor: "rgba(56, 189, 248, 0.16)",
         borderWidth: 3,
         fill: true,
         tension: 0.4,
         pointRadius: 3,
         pointHoverRadius: 5,
         pointBackgroundColor: "#ffffff",
-        pointBorderColor: "#16836e",
+        pointBorderColor: "#1677b8",
         pointBorderWidth: 2,
       },
     ],
@@ -69,15 +69,15 @@ const statusMqtt = document.getElementById("status-mqtt");
 
 client.on("connect", () => {
   statusMqtt.className =
-    "bg-emerald-50 text-emerald-700 text-xs font-bold px-4 py-3 rounded-2xl flex items-center justify-center gap-2 border border-emerald-100";
+    "mqtt-status mqtt-connected";
   statusMqtt.innerHTML =
-    '<span class="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_0_4px_rgba(16,185,129,.09)]"></span> MQTT Connected';
+    '<span class="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_0_4px_rgba(56,189,248,.12)]"></span> MQTT Connected';
   client.subscribe("inkubator/suhu");
 });
 
 client.on("offline", () => {
   statusMqtt.className =
-    "bg-red-50 text-red-600 text-xs font-bold px-4 py-3 rounded-2xl flex items-center justify-center gap-2 border border-red-100";
+    "mqtt-status mqtt-offline";
   statusMqtt.innerHTML =
     '<span class="status-dot w-2 h-2 rounded-full bg-red-500 animate-pulse"></span> MQTT Disconnected';
 });
